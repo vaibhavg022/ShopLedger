@@ -1,77 +1,569 @@
-# ShopLedger
+# 🛒 ShopLedger — POS, Inventory & Khata ERP
 
-ShopLedger is a Node.js and Express point-of-sale app for retail and wholesale sales. It tracks physical and reserved stock, records customer credit and repayments in Khata, and produces printable GST invoices.
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express.js](https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css&logoColor=white)
+![Render](https://img.shields.io/badge/Render-000000?style=for-the-badge&logo=render&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-25%20Passed-brightgreen?style=for-the-badge)
 
-## Run locally
+A full-stack retail and wholesale management application built with Node.js and Express.js. ShopLedger helps businesses manage point-of-sale billing, inventory, GST invoices, customer credit accounts and sales reporting through a unified dashboard.
 
-1. Install Node.js with npm. The verification environment used Node.js 24.22.3 on Windows.
-2. Clone this repository or extract its ZIP. Open a terminal in the directory containing `package.json`.
-3. Run these commands in order.
+---
 
-   ```sh
-   npm install
-   node --test
-   npm start
-   ```
+## 🌐 Live Demo
 
-4. Open [http://localhost:3000](http://localhost:3000). Press **Ctrl+C** in the terminal to stop the server.
+### 🚀 [Launch ShopLedger](https://shopledger-84k2.onrender.com)
 
-If port 3000 is busy, run `$env:PORT = "3100"` in PowerShell before `npm start`, then open [http://localhost:3100](http://localhost:3100).
+**GitHub Repository:** [ShopLedger](https://github.com/vaibhavg022/ShopLedger)
 
-First startup copies `data/demo.json` to a new `data/db.json` if the database is missing. It includes a sample catalog and a demo customer. The live database is ignored by Git. The automated tests use in-memory fixtures.
+**Developer:** [Vaibhav Kumar Gupta](https://github.com/vaibhavg022)
 
-## Hosted deployment
+---
 
-Use a single Node.js instance behind HTTPS. Set the start command to `npm start` and health check to `/healthz`. Configure the following variables in the host's settings.
+## Overview
 
-| Variable | Setting |
-| --- | --- |
-| `NODE_ENV` | `production` |
-| `SHOPLEDGER_PASSWORD` | A strong random secret. Sign in as `shopledger`. |
-| `SHOPLEDGER_DB` | `/data/db.json` on a persistent volume mounted at `/data` |
+ShopLedger is designed to simplify the daily operations of small and medium-sized retail and wholesale businesses.
 
-Production startup requires a password. Local development without a password listens on loopback only. The health check is public. Data export is disabled unless `SHOPLEDGER_EXPORT_KEY` is set and supplied in the `X-Export-Key` header. Never commit credentials or live customer records. Keep backups of the mounted database.
+The application provides a centralized platform for managing product sales, stock availability, customer payments, outstanding credit balances and GST calculations.
 
-## Three fixes
+This project also demonstrates practical software engineering skills through debugging an existing codebase, identifying business logic defects, writing characterization tests, implementing targeted fixes and performing regression testing.
 
-### 1. GST invoices
+---
 
-`lib/invoice.js` now uses `pricing.computeTotals()`, the same calculation used at checkout. It applies coupon limits, distributes the discount across items before tax, and uses each item’s GST rate. The printable layout is unchanged.
+## Features
 
-### 2. Order History and Customer Khata
+### 🛍️ Point of Sale (POS)
 
-`lib/dates.js` and `lib/orders.js` compare dates in year-month-day order while preserving stored `DD/MM/YYYY` values. Date filters include both endpoints. Orders on the same day appear in descending order ID.
+- Product catalog with search and category filters
+- Quantity selection and cart management
+- Live billing preview
+- Coupon and promotional discount support
+- Cash, UPI and Khata payment modes
+- Completed and pending order management
 
-`lib/ledger.js` converts valid payment strings to numbers before adding them to the settled total. Invalid payments leave the ledger unchanged. `routes/customers.js` uses the validated amount in the audit entry.
+### 📦 Inventory Management
 
-### 3. Inventory and cancellation
+- Physical stock tracking
+- Reserved stock management
+- Sellable stock calculation
+- Low-stock and out-of-stock indicators
+- Automatic stock deduction after order placement
+- Automatic stock restoration after cancellation
+- Inventory valuation and stock audit
 
-`lib/inventory.js` checks the combined quantity across lines for each product. Customers can buy all available units while wholesale reservations remain protected. Cancellation uses the saved line’s `id` to restore physical stock. The existing cancellation check prevents a second return.
+### 🧾 GST Invoicing
 
-## Automated test results
+- HSN-based GST calculation
+- Support for configured 5%, 12% and 18% GST slabs
+- CGST and SGST calculation
+- Coupon discounts applied before tax
+- Maximum discount enforcement
+- Printable tax invoices
+- GST reconciliation and mismatch detection
 
-Run `node --test` or `npm test` from the project directory.
+### 👥 Customer Khata Management
 
-| Test file | Passed | Failed |
-| --- | ---: | ---: |
-| `test/invoice.test.js` | 5 | 0 |
-| `test/orders-ledger.test.js` | 12 | 0 |
-| `test/inventory.test.js` | 8 | 0 |
-| **Total** | **25** | **0** |
+- Customer credit accounts
+- Outstanding balance tracking
+- Credit limit validation
+- Payment settlement recording
+- Settlement history
+- Automatic debit reversal for cancelled credit orders
 
-All 25 tests passed from a fresh extraction. None were skipped.
+### 📅 Order Management
 
-## Browser verification
+- Newest-first order history
+- Customer and order search
+- Date-range filtering
+- Order status filtering
+- Order cancellation
+- Individual invoice access
 
-All three tickets passed in a temporary copy of the original packaged app. These historical results used the supplied starting data. The GitHub demo starts with an empty order history. The original database was unchanged, and the temporary server was stopped afterward.
+### 📊 Dashboard and Reports
 
-| Screen or action | Observed result |
-| --- | --- |
-| Inventory & GST Audit | All 8 original invoices matched checkout. Order #1004 applied the ₹150 SAVE10 cap. |
-| Printable invoices | #1002 showed ₹102 discount, ₹45.90 GST and ₹963.90 total. #1007 showed 12% on ghee and 5% on oil, totaling ₹127 GST. |
-| Order History | Orders appeared from #1008 down to #1001. March 1–15, 2022 returned only #1008 and #1007. December 28, 2021 through January 5, 2022 returned only #1002 and #1001. |
-| Customer Khata | A simulated ₹500 payment for Demo Customer increased total settled from ₹1,200 to ₹1,700 and reduced the balance from ₹1,232.01 to ₹732.01. The balance persisted after refresh. |
-| Last-unit sale | Checkout rejected two ghee units when one was available. Order #1009 then sold the last available ghee and chilli units for ₹750.40. All three reserved chilli packets remained reserved. |
-| Cancellation | Cancelling #1009 restored both products. Cancelling #1007 then raised physical ghee stock from 1 to 3 and sunflower oil from 22 to 24. Four oil units remained reserved. Cancelled rows no longer offered a Cancel button. |
+- Gross order revenue
+- Total GST collected
+- Total discounts applied
+- Outstanding Khata receivables
+- Inventory summary
+- GST reconciliation
+- Recent activity audit logs
 
-The fixes apply to future transactions. They do not reconstruct previously corrupted balances or missing stock returns.
+---
+
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | HTML5, CSS3, Vanilla JavaScript |
+| Backend | Node.js |
+| Framework | Express.js |
+| Data Storage | JSON-based file storage |
+| API | REST-style HTTP endpoints |
+| Testing | Node.js Test Runner and Assert |
+| Version Control | Git and GitHub |
+| Deployment | Render |
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[Browser UI] --> B[Express.js Server]
+
+    B --> C[Products Router]
+    B --> D[Orders Router]
+    B --> E[Customers Router]
+    B --> F[Reports Router]
+    B --> G[Printable Invoice]
+
+    C --> H[Inventory]
+    C --> J[Tax]
+    C --> K[Coupons]
+
+    D --> H
+    D --> I[Pricing]
+    D --> L[Orders]
+    D --> M[Khata Ledger]
+
+    I --> J
+    I --> K
+
+    E --> M
+
+    F --> N[Reports]
+    F --> I
+
+    N --> G
+    N --> H
+    N --> M
+
+    G --> I
+
+    L --> O[Date Utilities]
+    L --> H
+    L --> M
+    M --> O
+
+    C --> P[Storage Module]
+    D --> P
+    E --> P
+    F --> P
+
+    P --> Q[(JSON Database)]
+
+    R[Configuration] --> J
+    R --> K
+    R --> H
+    R --> G
+
+    style A fill:#2563eb,color:#fff
+    style B fill:#16a34a,color:#fff
+    style Q fill:#9333ea,color:#fff
+    style I fill:#ea580c,color:#fff
+    style H fill:#ea580c,color:#fff
+    style M fill:#ea580c,color:#fff
+```
+
+---
+
+## Project Structure
+
+```text
+ShopLedger/
+│
+├── data/
+│   └── demo.json              # Initial demonstration data
+│
+├── lib/
+│   ├── coupons.js             # Coupon validation and discounts
+│   ├── dates.js               # Date normalization and utilities
+│   ├── inventory.js           # Stock management
+│   ├── invoice.js             # GST invoice generation
+│   ├── ledger.js              # Customer credit and settlements
+│   ├── orders.js              # Order management
+│   ├── pricing.js             # Billing calculations
+│   ├── reports.js             # Dashboard and reconciliation
+│   ├── store.js               # JSON data persistence
+│   └── tax.js                 # GST slab calculations
+│
+├── public/
+│   ├── css/
+│   │   └── style.css          # Application styling
+│   ├── js/
+│   │   └── app.js             # Frontend application logic
+│   └── index.html             # Main user interface
+│
+├── routes/
+│   ├── customers.js           # Customer APIs
+│   ├── orders.js              # Order APIs
+│   ├── products.js            # Product APIs
+│   └── reports.js             # Reporting APIs
+│
+├── test/
+│   ├── inventory.test.js
+│   ├── invoice.test.js
+│   └── orders-ledger.test.js
+│
+├── .gitignore
+├── config.js
+├── package.json
+├── package-lock.json
+├── README.md
+└── server.js
+```
+
+---
+
+## Bug Fixes
+
+Three major software maintenance tickets were addressed using characterization testing, root cause analysis and regression testing.
+
+### 🐛 Ticket 1 — GST Invoice Mismatch
+
+**Problem**
+
+Printable invoices displayed incorrect GST amounts and totals compared with checkout. Seven out of eight original orders failed GST reconciliation.
+
+**Root Cause**
+
+- Duplicate pricing logic in the invoice module
+- Incorrect fallback to 18% GST
+- Discounts applied after tax
+- Coupon discount caps ignored
+
+**Solution**
+
+Reused `pricing.computeTotals()` inside the invoice module to ensure consistent calculations throughout the application.
+
+**Results**
+
+| Metric | Before | After |
+|---|---:|---:|
+| Orders checked | 8 | 8 |
+| GST mismatches | 7 | 0 |
+| Matching invoices | 1 | 8 |
+| Match rate | 12.5% | 100% |
+
+**Example — Order #1002**
+
+| Component | Before | After |
+|---|---:|---:|
+| Subtotal | ₹1,020.00 | ₹1,020.00 |
+| Discount | ₹120.36 | ₹102.00 |
+| GST | ₹183.60 | ₹45.90 |
+| Invoice total | ₹1,083.24 | ₹963.90 |
+
+---
+
+### 🐛 Ticket 2 — Order History and Khata Settlement
+
+**Problem**
+
+Order history displayed incorrect chronological ordering, date filters returned unrelated records, and customer settlements corrupted outstanding balances.
+
+**Root Cause**
+
+- Dates stored as `DD/MM/YYYY` were compared as ordinary strings.
+- Settlement amounts submitted through the browser were treated as strings.
+- JavaScript string concatenation produced incorrect financial totals.
+
+**Solution**
+
+- Normalized dates into sortable `YYYY-MM-DD` comparison keys.
+- Implemented chronological descending sorting.
+- Corrected inclusive date-range filtering.
+- Converted valid settlement amounts into numbers.
+- Added validation for invalid settlement amounts.
+
+**Settlement Verification**
+
+| Component | Before Payment | After ₹500 Payment |
+|---|---:|---:|
+| Opening balance | ₹450.00 | ₹450.00 |
+| Total billed | ₹1,982.01 | ₹1,982.01 |
+| Total settled | ₹1,200.00 | ₹1,700.00 |
+| Balance due | ₹1,232.01 | ₹732.01 |
+
+---
+
+### 🐛 Ticket 3 — Inventory and Order Cancellation
+
+**Problem**
+
+Customers could not purchase the last available unit of a product, and cancelling an order failed to restore physical stock.
+
+**Root Cause**
+
+- Incorrect stock comparison using `>=`
+- Incorrect product identifier during cancellation
+- Reserved inventory modified instead of physical stock
+- Repeated product lines could exceed available inventory
+
+**Solution**
+
+- Allowed purchases equal to the remaining sellable quantity.
+- Validated combined quantities across repeated product lines.
+- Restored stock using the correct product identifier.
+- Preserved wholesale reservations.
+- Verified that repeated cancellations cannot restore stock twice.
+
+**Inventory Verification — Order #1007**
+
+| Product | Before Cancellation | After Cancellation | Reserved |
+|---|---:|---:|---:|
+| A2 Gir Cow Ghee | 1 | 3 | 0 |
+| Sunflower Oil | 22 | 24 | 4 |
+
+---
+
+## Installation and Setup
+
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+
+The application was tested using Node.js 24.22.3.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/vaibhavg022/ShopLedger.git
+```
+
+### 2. Navigate to the project
+
+```bash
+cd ShopLedger
+```
+
+### 3. Install dependencies
+
+```bash
+npm install
+```
+
+### 4. Run automated tests
+
+```bash
+node --test
+```
+
+### 5. Start the application
+
+```bash
+npm start
+```
+
+### 6. Open the application
+
+```text
+http://localhost:3000
+```
+
+Press `Ctrl + C` to stop the server.
+
+The application initializes its JSON database from the included demonstration data when no existing database is present.
+
+---
+
+## API Endpoints
+
+### Product APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/products` | Retrieve products |
+| GET | `/api/coupons` | Retrieve active coupons |
+
+### Order APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/orders` | Retrieve order history |
+| GET | `/api/orders/:id` | Retrieve individual order |
+| POST | `/api/orders` | Place a new order |
+| POST | `/api/orders/:id/cancel` | Cancel an order |
+| GET | `/orders/:id/invoice` | Generate printable invoice |
+
+### Customer APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/customers` | Retrieve customer accounts |
+| POST | `/api/customers/:id/settle` | Record Khata settlement |
+
+### Reporting APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/reports/dashboard` | Retrieve dashboard summary |
+| GET | `/api/reports/gst-reconciliation` | Check GST reconciliation |
+| POST | `/api/pricing/preview` | Calculate checkout preview |
+
+---
+
+## Testing
+
+The project uses Node.js built-in testing modules.
+
+- `node:test`
+- `node:assert/strict`
+
+The automated tests use in-memory fixtures to protect stored business data.
+
+### Run all tests
+
+```bash
+node --test
+```
+
+### Run individual test suites
+
+```bash
+node --test test/invoice.test.js
+```
+
+```bash
+node --test test/orders-ledger.test.js
+```
+
+```bash
+node --test test/inventory.test.js
+```
+
+### Automated Test Results
+
+| Test Suite | Total | Passed | Failed |
+|---|---:|---:|---:|
+| GST Invoice | 5 | 5 | 0 |
+| Order History and Khata | 12 | 12 | 0 |
+| Inventory Management | 8 | 8 | 0 |
+| **Total** | **25** | **25** | **0** |
+
+```text
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+```
+
+### Browser Testing Results
+
+The following scenarios were verified through browser-based testing using an isolated local copy and the original sample dataset.
+
+| Test Scenario | Status |
+|---|---|
+| GST invoice reconciliation | ✅ Passed |
+| HSN-based GST calculation | ✅ Passed |
+| Coupon discount cap | ✅ Passed |
+| Newest-first order sorting | ✅ Passed |
+| Cross-month date filtering | ✅ Passed |
+| Cross-year date filtering | ✅ Passed |
+| Khata settlement calculation | ✅ Passed |
+| Last sellable unit purchase | ✅ Passed |
+| Excess quantity rejection | ✅ Passed |
+| Inventory restoration on cancellation | ✅ Passed |
+| Reserved stock preservation | ✅ Passed |
+| Data persistence after refresh | ✅ Passed |
+
+**Automated test pass rate: 100%**
+
+---
+
+## Deployment
+
+The application is hosted on Render.
+
+🔗 **Live URL:** https://shopledger-84k2.onrender.com
+
+### Deployment Configuration
+
+| Setting | Value |
+|---|---|
+| Platform | Render |
+| Runtime | Node.js |
+| Build Command | `npm install` |
+| Start Command | `npm start` |
+| Health Check | `/healthz` |
+
+### Environment Variables
+
+| Variable | Purpose |
+|---|---|
+| `PORT` | Application server port |
+| `NODE_ENV` | Application environment |
+| `SHOPLEDGER_PASSWORD` | Application access password |
+| `SHOPLEDGER_DB` | Database file location |
+| `SHOPLEDGER_EXPORT_KEY` | Optional protected data export key |
+
+Credentials should be configured through the hosting provider's environment settings and kept out of version control.
+
+### Data Persistence
+
+ShopLedger currently uses JSON-based file storage. A persistent storage volume is required to retain new transactions across hosting restarts and redeployments.
+
+The demonstration version should be used with sample data only.
+
+---
+
+## Software Engineering Practices
+
+This project demonstrates the following engineering practices:
+
+- Existing codebase analysis
+- Root cause identification
+- Characterization testing
+- Regression testing
+- Test-driven bug fixing
+- Modular application architecture
+- REST API development
+- Input validation
+- Business logic verification
+- Browser-based integration testing
+- Git version control
+- Cloud deployment
+
+---
+
+## Future Improvements
+
+- [ ] PostgreSQL database integration
+- [ ] Role-based authentication and authorization
+- [ ] Multi-store management
+- [ ] Barcode scanning
+- [ ] PDF invoice downloads
+- [ ] Automated database backups
+- [ ] Sales analytics and interactive charts
+- [ ] Supplier management
+- [ ] Email invoice delivery
+- [ ] GitHub Actions CI/CD integration
+- [ ] Mobile-responsive dashboard improvements
+
+---
+
+## Author
+
+### Vaibhav Kumar Gupta
+
+- **GitHub:** [@vaibhavg022](https://github.com/vaibhavg022)
+- **Project:** [ShopLedger](https://github.com/vaibhavg022/ShopLedger)
+- **Live Application:** [ShopLedger on Render](https://shopledger-84k2.onrender.com)
+
+---
+
+## License
+
+This project is licensed under the ISC License.
+
+---
+
+⭐ If you find this project useful, consider giving it a star!
