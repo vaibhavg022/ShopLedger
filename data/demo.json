@@ -1,0 +1,167 @@
+{
+  "nextOrderId": 1001,
+  "nextSettlementId": 501,
+  "products": [
+    {
+      "id": 1,
+      "sku": "GRN-001",
+      "name": "Indrayani Basmati Rice 5kg",
+      "category": "Staples & Grains",
+      "unit": "bag",
+      "hsn": "1006",
+      "price": 640,
+      "reorderLevel": 10,
+      "stock": 25,
+      "reserved": 0
+    },
+    {
+      "id": 2,
+      "sku": "GRN-002",
+      "name": "Unpolished Toor Dal 1kg",
+      "category": "Staples & Grains",
+      "unit": "pkt",
+      "hsn": "0713",
+      "price": 165,
+      "reorderLevel": 15,
+      "stock": 25,
+      "reserved": 0
+    },
+    {
+      "id": 3,
+      "sku": "GRN-003",
+      "name": "Kolhapuri Thick Poha 500g",
+      "category": "Staples & Grains",
+      "unit": "pkt",
+      "hsn": "1104",
+      "price": 48,
+      "reorderLevel": 20,
+      "stock": 25,
+      "reserved": 0
+    },
+    {
+      "id": 4,
+      "sku": "OIL-001",
+      "name": "Cold-Pressed Sunflower Oil 1L",
+      "category": "Oils & Spices",
+      "unit": "btl",
+      "hsn": "1512",
+      "price": 190,
+      "reorderLevel": 12,
+      "stock": 25,
+      "reserved": 0
+    },
+    {
+      "id": 5,
+      "sku": "OIL-002",
+      "name": "Cold-Pressed Groundnut Oil 5L",
+      "category": "Oils & Spices",
+      "unit": "jar",
+      "hsn": "1508",
+      "price": 1120,
+      "reorderLevel": 8,
+      "stock": 25,
+      "reserved": 0
+    },
+    {
+      "id": 6,
+      "sku": "DRY-001",
+      "name": "A2 Gir Cow Ghee 500ml",
+      "category": "Dairy & Ghee",
+      "unit": "jar",
+      "hsn": "0405",
+      "price": 450,
+      "reorderLevel": 5,
+      "stock": 1,
+      "reserved": 0
+    },
+    {
+      "id": 7,
+      "sku": "DRY-002",
+      "name": "Pasteurized Table Butter 500g",
+      "category": "Dairy & Ghee",
+      "unit": "box",
+      "hsn": "0405",
+      "price": 260,
+      "reorderLevel": 10,
+      "stock": 25,
+      "reserved": 0
+    },
+    {
+      "id": 8,
+      "sku": "BEV-001",
+      "name": "Assam CTC Masala Chai 250g",
+      "category": "Beverages & Packaged",
+      "unit": "pkt",
+      "hsn": "0902",
+      "price": 140,
+      "reorderLevel": 15,
+      "stock": 25,
+      "reserved": 0
+    },
+    {
+      "id": 9,
+      "sku": "BEV-002",
+      "name": "Filter Coffee Decoction Blend 500g",
+      "category": "Beverages & Packaged",
+      "unit": "pkt",
+      "hsn": "0901",
+      "price": 310,
+      "reorderLevel": 8,
+      "stock": 25,
+      "reserved": 0
+    },
+    {
+      "id": 10,
+      "sku": "GRN-004",
+      "name": "Organic Kolhapuri Jaggery 1kg",
+      "category": "Staples & Grains",
+      "unit": "block",
+      "hsn": "1701",
+      "price": 85,
+      "reorderLevel": 15,
+      "stock": 25,
+      "reserved": 0
+    },
+    {
+      "id": 11,
+      "sku": "SPC-001",
+      "name": "Byadgi Kashmiri Chilli Powder 500g",
+      "category": "Oils & Spices",
+      "unit": "pkt",
+      "hsn": "0904",
+      "price": 220,
+      "reorderLevel": 10,
+      "stock": 4,
+      "reserved": 3
+    },
+    {
+      "id": 12,
+      "sku": "BEV-003",
+      "name": "Kokum Sherbet Concentrate 750ml",
+      "category": "Beverages & Packaged",
+      "unit": "btl",
+      "hsn": "2106",
+      "price": 180,
+      "reorderLevel": 6,
+      "stock": 25,
+      "reserved": 0
+    }
+  ],
+  "orders": [],
+  "customers": [
+    {
+      "id": 1,
+      "name": "Demo Customer",
+      "phone": "",
+      "type": "Retail",
+      "gstin": "",
+      "creditLimit": 5000,
+      "openingBalance": 0,
+      "totalBilled": 0,
+      "totalSettled": 0,
+      "balance": 0
+    }
+  ],
+  "settlements": [],
+  "auditLog": []
+}
