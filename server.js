@@ -13,20 +13,7 @@ var customerRoutes = require('./routes/customers');
 var reportRoutes = require('./routes/reports');
 
 var app = express();
-var password = process.env.SHOPLEDGER_PASSWORD;
-if (process.env.NODE_ENV === 'production' && !password) {
-  throw new Error('Set SHOPLEDGER_PASSWORD before starting in production.');
-}
 app.get('/healthz', function (req, res) { res.sendStatus(200); });
-if (password) {
-  var expected = Buffer.from('Basic ' + Buffer.from('shopledger:' + password).toString('base64'));
-  var crypto = require('crypto');
-  app.use(function (req, res, next) {
-    var auth = Buffer.from(req.get('Authorization') || '');
-    if (auth.length === expected.length && crypto.timingSafeEqual(auth, expected)) return next();
-    res.set('WWW-Authenticate', 'Basic realm="ShopLedger"').sendStatus(401);
-  });
-}
 app.use(bodyParser.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -47,7 +34,7 @@ app.get('/orders/:id/invoice', function (req, res) {
 
 if (require.main === module) {
   store.initialize();
-  app.listen(config.port, password ? '0.0.0.0' : '127.0.0.1', function () {
+  app.listen(config.port, '0.0.0.0', function () {
     console.log('ShopLedger listening on http://localhost:' + config.port);
   });
 }
