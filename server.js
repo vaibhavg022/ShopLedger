@@ -1,0 +1,55 @@
+var express = require('express');
+var bodyParser = require('body-parser');
+var path = require('path');
+
+var config = require('./config');
+var store = require('./lib/store');
+var orders = require('./lib/orders');
+var invoice = require('./lib/invoice');
+
+var productRoutes = require('./routes/products');
+var orderRoutes = require('./routes/orders');
+var customerRoutes = require('./routes/customers');
+var reportRoutes = require('./routes/reports');
+
+var app = express();
+var password = process.env.SHOPLEDGER_PASSWORD;
+if (process.env.NODE_ENV === 'production' && !password) {
+  throw new Error('Set SHOPLEDGER_PASSWORD before starting in production.');
+}
+app.get('/healthz', function (req, res) { res.sendStatus(200); });
+if (password) {
+  var expected = Buffer.from('Basic ' + Buffer.from('shopledger:' + password).toString('base64'));
+  var crypto = require('crypto');
+  app.use(function (req, res, next) {
+    var auth = Buffer.from(req.get('Authorization') || '');
+    if (auth.length === expected.length && crypto.timingSafeEqual(auth, expected)) return next();
+    res.set('WWW-Authenticate', 'Basic realm="ShopLedger"').sendStatus(401);
+  });
+}
+app.use(bodyParser.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.use('/api', productRoutes);
+app.use('/api', orderRoutes);
+app.use('/api', customerRoutes);
+app.use('/api', reportRoutes);
+
+// Added Nov 2021 (Neha): Printable HTML invoice view for the accountant
+app.get('/orders/:id/invoice', function (req, res) {
+  var db = store.read();
+  var o = orders.get(db, req.params.id);
+  if (!o) return res.status(404).send('Order not found');
+  res.send(invoice.render(o));
+});
+
+// app.get('/api/orders/:id/pdf', function (req, res) { ... });  // never finished
+
+if (require.main === module) {
+  store.initialize();
+  app.listen(config.port, password ? '0.0.0.0' : '127.0.0.1', function () {
+    console.log('ShopLedger listening on http://localhost:' + config.port);
+  });
+}
+
+module.exports = app;
